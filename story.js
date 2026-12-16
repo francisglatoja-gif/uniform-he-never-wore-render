@@ -416,7 +416,7 @@ export const PROPS = {
         ctx.strokeStyle = 'rgba(242,193,78,0.75)'; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(W / 2, H * 0.65, 72, 0, Math.PI * 2); ctx.stroke();
       });
-      court.rotation.x = -Math.PI / 2; court.position.set(0, 0.055, 0.2); g.add(court);
+      court.rotation.x = -Math.PI / 2; court.position.set(0, 0.055, 0.8); g.add(court);
 
       // DepEd-style Filipino Elementary School Building Facade behind the stage!
       const bldg = makeCanvasPlane(THREE, 12.5, 4.4, (ctx, W, H) => {
@@ -474,6 +474,74 @@ export const PROPS = {
     at: (o, f) => {
       const id = shotAt(f).id;
       o.visible = (id === 'career_day_stage' || id === 'standing_ovation');
+      o.position.set(0, 0, 0);
+    },
+  },
+
+  // 9. 3D Rural Filipino Muddy Rice Field / Palayan (visible in cold_open f 0-389 — Tatay working in the mud!)
+  farmField: {
+    make: ({ THREE, toon }) => {
+      const g = new THREE.Group();
+      // Muddy irrigated rice paddy floor covering the barangay road completely
+      const paddy = makeCanvasPlane(THREE, 18, 14, (ctx, W, H) => {
+        ctx.fillStyle = '#6c5a3d'; ctx.fillRect(0, 0, W, H);
+        // Shimmering muddy water puddles + lush green rice strips
+        ctx.fillStyle = 'rgba(130, 165, 160, 0.28)';
+        for (let i = 0; i < 12; i++) ctx.fillRect(0, i * H / 12 + 10, W, 16);
+        ctx.fillStyle = '#6d9438';
+        for (let i = 0; i < 14; i++) ctx.fillRect(0, i * H / 14, W, 10);
+        // Warm raised dirt pilapil levee
+        ctx.fillStyle = '#8f7248'; ctx.fillRect(0, H * 0.56, W, H * 0.08);
+      });
+      paddy.rotation.x = -Math.PI / 2; paddy.position.set(-0.85, 0.055, -0.45); g.add(paddy);
+
+      // Scenic Rural Palayan Horizon Backdrop (rice terraces, distant nipa kubo, green mountains, morning sun)
+      const horizon = makeCanvasPlane(THREE, 14, 5.2, (ctx, W, H) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+        sky.addColorStop(0, '#8cc8e8'); sky.addColorStop(1, '#f7e5b7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.58);
+        // Warm morning sun glow
+        ctx.fillStyle = 'rgba(255, 245, 200, 0.85)';
+        ctx.beginPath(); ctx.arc(W * 0.72, H * 0.22, 26, 0, Math.PI * 2); ctx.fill();
+        // Distant Philippine mountain range
+        ctx.fillStyle = '#658a6f';
+        ctx.beginPath(); ctx.moveTo(0, H * 0.56); ctx.lineTo(W * 0.22, H * 0.34); ctx.lineTo(W * 0.48, H * 0.48);
+        ctx.lineTo(W * 0.74, H * 0.30); ctx.lineTo(W, H * 0.52); ctx.lineTo(W, H * 0.58); ctx.lineTo(0, H * 0.58); ctx.closePath(); ctx.fill();
+        // Lush green-gold rice paddies stretching into the distance
+        const fld = ctx.createLinearGradient(0, H * 0.54, 0, H);
+        fld.addColorStop(0, '#8cb84b'); fld.addColorStop(0.55, '#689135'); fld.addColorStop(1, '#6b5a3c');
+        ctx.fillStyle = fld; ctx.fillRect(0, H * 0.54, W, H * 0.46);
+        // Horizontal pilapil lines
+        ctx.strokeStyle = 'rgba(135, 108, 66, 0.55)'; ctx.lineWidth = 3;
+        for (const ry of [0.62, 0.72, 0.84]) {
+          ctx.beginPath(); ctx.moveTo(0, H * ry); ctx.lineTo(W, H * ry); ctx.stroke();
+        }
+        // Tiny distant nipa kubo silhouette on the right
+        ctx.fillStyle = '#6e4e2e'; ctx.fillRect(W * 0.76, H * 0.49, 26, 18);
+        ctx.fillStyle = '#9c7442';
+        ctx.beginPath(); ctx.moveTo(W * 0.76 - 6, H * 0.50); ctx.lineTo(W * 0.76 + 13, H * 0.43); ctx.lineTo(W * 0.76 + 32, H * 0.50); ctx.closePath(); ctx.fill();
+      });
+      horizon.position.set(-0.85, 2.55, -2.55); g.add(horizon);
+
+      // 3D Green Rice-Stalk Tufts (Palay) planted around Tatay Berto in the muddy field!
+      const stalkMat = toon({ color: '#5b8a2f' });
+      const goldMat = toon({ color: '#c4a83b' });
+      const coords = [
+        [-2.2, -1.2], [-1.7, -1.3], [-1.2, -1.35], [-0.4, -1.3], [0.2, -1.2], [0.7, -1.1],
+        [-2.0, -0.6], [-1.5, -0.7], [-0.2, -0.65], [0.35, -0.55],
+        [-1.9, 0.1], [-1.35, 0.2], [-0.25, 0.15], [0.25, 0.2],
+      ];
+      for (let i = 0; i < coords.length; i++) {
+        const [sx, sz] = coords[i];
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 5), i % 3 === 0 ? goldMat : stalkMat);
+        tuft.position.set(sx, 0.22, sz);
+        tuft.rotation.z = (i % 2 ? 0.12 : -0.12);
+        g.add(tuft);
+      }
+      return g;
+    },
+    at: (o, f) => {
+      o.visible = (shotAt(f).id === 'cold_open' && f < 390);
       o.position.set(0, 0, 0);
     },
   },
